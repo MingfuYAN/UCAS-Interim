@@ -6,14 +6,10 @@
 %-
 \maketitle% 生成中文封面
 \includepdf[pages={1}, pagecommand={}]{Style/研究生学位论文中期报告-填表说明.pdf}
-\newpage
-% 空白页
 
-% \newpage
-% \thispagestyle{empty}
-% \mbox{}
-
-
+\ifreportoutline
+    \input{Tex/Outline}
+\else
 % ----------------摘要-------------------------
 \renewcommand{\abstractname}{\bfseries\zihao{4}摘 \quad 要}
 
@@ -31,10 +27,7 @@
 % --------------------------------------------
 
 
-\newpage
-\thispagestyle{empty}
-\mbox{}
-\newpage
+\cleardoublepage[empty]
 
 % ----------------英文摘要-------------------------
 \renewcommand{\abstractname}{\bfseries\zihao{4} Abstract}
@@ -53,10 +46,7 @@
 % --------------------------------------------
 
 
-\newpage
-\thispagestyle{empty}
-\mbox{}
-\newpage
+\cleardoublepage[empty]
 
 %-> 目录
 \fancypagestyle{tocpage}{
@@ -64,15 +54,10 @@
     \fancyhead[C]{\footnotesize 目录}
 }
 
-\tableofcontents% 生成目录
-\thispagestyle{tocpage}
-\newpage
-
-% 空白页
-
-\newpage
-\thispagestyle{empty}
-\mbox{}
-
-
-%---------------------------------------------------------------------------%
+\begingroup
+    \pagestyle{tocpage}
+    \tableofcontents
+    \clearpage
+\endgroup
+\fi
+\cleardoublepage[empty]% 双面打印时让正文从右页开始

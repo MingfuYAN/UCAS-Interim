@@ -73,6 +73,8 @@
 \pagestyle{fancy}
 \usepackage{color}
 
+\newif\ifreportoutline
+% \reportoutlinetrue % 按 Word 附件排版，用“报告提纲”替代中英文摘要和自动目录
 \setcounter{tocdepth}{3}
 \usepackage{enumerate}
 % \usepackage{enumitem}
@@ -94,8 +96,7 @@
 %-> Frontmatter: title page, abstract, content list, symbol list, preface
 %-
 \pagenumbering{roman}% page numbers with roman style
-\input{Tex/Frontmatter}% title page, abstract
-\thispagestyle{empty}
+\input{Tex/Frontmatter}% title page, abstracts and contents or report outline
 
 %-
 %-> Mainmatter

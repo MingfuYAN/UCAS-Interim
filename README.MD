@@ -11,11 +11,18 @@
 + 2023.10.13 奇数页页眉为章节标题，偶数页页眉为论文题目
 + 2023.10.14 增加了中英文摘要 `Tex/Frontmatter.tex`
 + 2023.10.14 封面、摘要、目录后面都有一个空页，用于双面打印
-## 未完成的工作
-+ 封面字体和WORD模板字体有一点不同。
-+ 目录格式和WORD模板的目录有一点不同。
 
-> 欢迎PR。
+## 封面与报告提纲
+
+封面主标题用一号加粗宋体，信息栏和“中国科学院大学制”用小三号加粗宋体。题目和研究所（院系）逐行居中，长内容请在 `Tex/Frontinfo.tex` 中用 `\\` 手动换行。
+
+字体随编译环境而异。Windows 默认使用 SimSun，其他平台沿用模板配置的宋体。若有获准使用的 `SimSun.ttf`，可放在 `Thesis.tex` 同级目录，XeLaTeX 会在封面和提纲中使用它，无需修改正文设置。请勿将字体文件提交到仓库。
+
+本次对照的 2026 年秋季学期《研究生学位论文中期报告》Word 附件在填表说明后列出三项“报告提纲”，未提供自动目录的样式。模板保留了仓库原有的填表说明 PDF。各单位的说明和要求可能不同，请以收到的附件为准。
+
+- 默认保留中英文摘要和带页码的自动目录。目录根据正文章节生成，修改标题后需重新编译两次。
+- 如需 Word 版提纲，在 `Thesis.tex` 中取消 `\reportoutlinetrue` 前的注释。提纲会替代中英文摘要和自动目录。三项文字见 `Tex/Outline.tex`，不会随正文标题变化，也不会改写 `Tex/Mainmatter.tex`。
+- 双面模式会按需补空白页，让正文从右页开始。如需单面排版，将 `Thesis.tex` 文档类选项中的 `twoside` 改为 `oneside`。
 
 ## 使用
 
@@ -39,45 +46,9 @@
 
 + `Biblio/ref.bib` 中填写参考文献信息。
 
-### 删除中英文摘要
+### 只删除中英文摘要，保留自动目录
 
-+ 删除`Tex/Frontmatter.tex`中
-```latex
+保持默认模式，在 `Tex/Frontmatter.tex` 中删除从“摘要”注释开始到“目录”注释之前的内容，包括两处 `\cleardoublepage[empty]`。保留 `\else` 和 `\fi`。
 
-% ----------------摘要-------------------------
-\renewcommand{\abstractname}{\bfseries\zihao{4}摘 \quad 要}
-
-\fancypagestyle{abstractpage}{
-    \fancyhf{} % 清空页眉页脚
-    \fancyhead[C]{\footnotesize 摘要}
-}
-
-\begin{abstract}
-    \thispagestyle{abstractpage}
-    \zihao{-4}  % 设置摘要正文为宋体小4号字
-    这里是摘要的正文内容。摘要需要简要说明研究的目的、方法、结果和结论。
-\end{abstract}
-\noindent \textbf{关键词：} 关键词1, 关键词2, 关键词3
-% --------------------------------------------
-
-
-% ----------------英文摘要-------------------------
-\renewcommand{\abstractname}{\bfseries\zihao{4} Abstract}
-
-\fancypagestyle{abstractpage}{
-    \fancyhf{} % 清空页眉页脚
-    \fancyhead[C]{\footnotesize Abstract}
-}
-
-\begin{abstract}
-    \thispagestyle{abstractpage}
-    \zihao{-4}  % 设置摘要正文为宋体小4号字
-    Here is the text of the abstract. The abstract needs to briefly describe the purpose, methods, results, and conclusions of the study.
-\end{abstract}
-\noindent \textbf{Keywords:} University of Chinese Academy of Sciences (UCAS), Thesis,
-% --------------------------------------------
-
-
-```
 ## 致谢
 感谢 [ucasproposal](https://github.com/mohuangrui/ucasproposal) 提供的模板，本模板在其基础上进行了修改，使其尽量符合最新的中国科学院大学的中期报告要求。

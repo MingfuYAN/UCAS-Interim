@@ -72,17 +72,20 @@
 \RequirePackage{ifxetex}% LaTeX engine detection
 \RequirePackage{expl3}% LaTeX3 programming environment
 \ExplSyntaxOn
-\newcommand{\ucaslntotab}[2][1pt]{% convert lines into table lines
-    \seq_set_split:NnV \l_tmpa_seq {\\} {#2}
-    \clist_set_from_seq:NN \l_tmpa_clist \l_tmpa_seq
-    \clist_clear:N \l_tmpb_clist
-    \clist_map_inline:Nn \l_tmpa_clist
-      {%
-        \clist_put_right:Nn \l_tmpb_clist 
-          { \ulenhance[#1]{\ulextend{##1}} }
+% Center each line above its own rule. Print the label only on the first line.
+\tl_new:N \l_ucas_label_tl
+\seq_new:N \l_ucas_lines_seq
+\newcommand{\ucas@coverrows}[2]{% label, value macro
+    \settowidth{\ucas@labelwidth}{#1}
+    \tl_set:Nn \l_ucas_label_tl {#1}
+    \seq_set_split:NnV \l_ucas_lines_seq {\\} #2
+    \seq_map_inline:Nn \l_ucas_lines_seq
+      {
+        \makebox[\ucas@labelwidth][l]{\l_ucas_label_tl}
+        \ucas@coverfield[\dimexpr\ucas@rowwidth-\ucas@labelwidth\relax]{##1}
+        \par
+        \tl_clear:N \l_ucas_label_tl
       }
-    %\clist_show:N\l_tmpb_clist% show the content of comma list
-    \clist_use:Nn \l_tmpb_clist { \\ & }
 }
 \ExplSyntaxOff
 %---------------------------------------------------------------------------%
@@ -152,9 +155,22 @@
     \setlength{\ULdepth}{0.3em}% set depth
     \expandafter\ulunify\expandafter{#2}% linebreak fix
 }
-\newcommand{\ulhshift}{-3em}% horizontal shift on underline
-\newcommand{\ulextend}[2][350pt]{% extend underline length
-    \hbox to #1{\hfill\hspace*{\ulhshift}#2\hfill}}
+\newlength{\ucas@rowwidth}
+\newlength{\ucas@labelwidth}
+\newcommand{\ucas@pairedfields}[4]{%
+    #1\ucas@coverfield[8em]{#2}%
+    #3\ucas@coverfield[\dimexpr\ucas@rowwidth-4em-8em-2em\relax]{#4}\par}
+\newcommand{\ucas@coverfield}[2][\dimexpr\ucas@rowwidth-4em\relax]{%
+    \ulenhance{\makebox[#1][c]{#2}}}
+% The template's CJK serif already uses SimSun on Windows. Optionally
+% load a local font file on other systems without changing the body font.
+\newcommand{\ucasFormFont}{\rmfamily}
+\ifxetex
+    \IfFileExists{SimSun.ttf}{%
+        \newCJKfontfamily\ucas@simsun[AutoFakeBold=2.5]{SimSun.ttf}
+        \renewcommand{\ucasFormFont}{\rmfamily\ucas@simsun}
+    }{}
+\fi
 %- special cell
 %- \specialcell[<align2>]{align1}{text1\\text2};
 %- <align1>: t,c,b; <align2> l,c,r; @{} suppress spaces before and after text 
@@ -211,33 +227,34 @@
     \thispagestyle{empty}
     \begin{center}
         \linespread{1.3}
-        \zihao{-3}\bfseries
-        \vspace*{10pt}
+        \ucasFormFont\zihao{-3}\bfseries
+        \vspace*{30pt}
 
         {\ucas@value@ch@schoollogo}
 
         \vspace*{20pt}
 
-        {\zihao{1}\bfseries\sffamily \ucas@label@ch@thesis}
+        {\zihao{1}\bfseries \ucas@label@ch@thesis}
 
-        \vspace*{195pt}
+        \vfill
+        \begingroup
+            \setlength{\parskip}{0pt}
+            \setlength{\baselineskip}{31.2bp}% two lines on the Word grid
+            \setlength{\ucas@rowwidth}{24.5em}
+            \ucas@coverrows{\ucas@label@ch@title}{\ucas@value@ch@title}
+            \ucas@pairedfields{\ucas@label@ch@author}{\ucas@value@ch@author}%
+                              {\ucas@label@ch@authorid}{\ucas@value@ch@authorid}
+            \ucas@pairedfields{\ucas@label@ch@advisor}{\ucas@value@ch@advisor}%
+                              {\ucas@label@ch@advisortitle}{\ucas@value@ch@advisortitle}
+            \ucas@label@ch@degree\ucas@coverfield{\ucas@value@ch@degreetype\ucas@value@ch@degree}\par
+            \ucas@label@ch@major\ucas@coverfield{\ucas@value@ch@major}\par
+            \ucas@label@ch@field\ucas@coverfield{\ucas@value@ch@field}\par
+            \ucas@coverrows{\ucas@label@ch@institute}{\ucas@value@ch@institute}
+            \ucas@label@ch@date\ucas@coverfield{\ucas@value@ch@date}\par
+        \endgroup
+        \vspace*{40pt}
 
-        \def\tabcolsep{1pt}
-        \def\arraystretch{1.2}
-        \begin{tabular}{lc}
-            \ucas@label@ch@title & \ucaslntotab{\ucas@value@ch@title}\\
-            \ucas@label@ch@author & \ulenhance{\ulextend[151pt]{\hspace*{-\ulhshift}\ucas@value@ch@author}}\ucas@label@ch@authorid\ulenhance{\ulextend[170pt]{\hspace*{-\ulhshift}\ucas@value@ch@authorid}}\\
-            \ucas@label@ch@advisor & \ulenhance{\ulextend[151pt]{\hspace*{-\ulhshift}\ucas@value@ch@advisor}}\ucas@label@ch@advisortitle\ulenhance{\ulextend[170pt]{\hspace*{-\ulhshift}\ucas@value@ch@advisortitle}}\\
-            \ucas@label@ch@degree & \ulenhance{\ulextend{\ucas@value@ch@degreetype\ucas@value@ch@degree}}\\
-            \ucas@label@ch@major & \ulenhance{\ulextend{\ucas@value@ch@major}}\\
-            \ucas@label@ch@field & \ulenhance{\ulextend{\ucas@value@ch@field}}\\
-            \ucas@label@ch@institute & \ucaslntotab{\ucas@value@ch@institute}\\
-            \ucas@label@ch@date & \ulenhance{\ulextend{\ucas@value@ch@date}}
-      \end{tabular}
-
-      \vspace*{50pt}
-
-      {\ucas@label@ch@mark}
+        {\ucas@label@ch@mark}\par\vspace*{18pt}
     \end{center}
     \clearpage  % 或者 \clearpage，防止空白页
     \if@twoside
