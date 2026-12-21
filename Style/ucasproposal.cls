@@ -157,9 +157,49 @@
 }
 \newlength{\ucas@rowwidth}
 \newlength{\ucas@labelwidth}
+% Leave a small gap next to the labels, even for unbreakable fields.
+\newsavebox{\ucas@fieldbox}
+\newcommand{\ucas@fitfield}[2]{%
+    \sbox{\ucas@fieldbox}{#2}%
+    \ifdim\wd\ucas@fieldbox>\dimexpr#1-.5em\relax
+        \resizebox{\dimexpr#1-.5em\relax}{!}{\usebox{\ucas@fieldbox}}%
+    \else
+        \usebox{\ucas@fieldbox}%
+    \fi}
 \newcommand{\ucas@pairedfields}[4]{%
-    #1\ucas@coverfield[8em]{#2}%
-    #3\ucas@coverfield[\dimexpr\ucas@rowwidth-4em-8em-2em\relax]{#4}\par}
+    #1\ucas@coverfield[8em]{\ucas@fitfield{8em}{#2}}%
+    #3\ucas@coverfield[\dimexpr\ucas@rowwidth-14em\relax]{%
+        \ucas@fitfield{\ucas@rowwidth-14em}{#4}}\par}
+% Split matching lists only when a single row would need shrinking.
+\ExplSyntaxOn
+\seq_new:N \l_ucas_names_seq
+\seq_new:N \l_ucas_titles_seq
+\box_new:N \l_ucas_names_box
+\box_new:N \l_ucas_titles_box
+\newcommand{\ucas@advisorrows}[4]{
+    \hbox_set:Nn \l_ucas_names_box {#2}
+    \hbox_set:Nn \l_ucas_titles_box {#4}
+    \seq_set_split:NnV \l_ucas_names_seq {、} #2
+    \seq_set_split:NnV \l_ucas_titles_seq {、} #4
+    \bool_if:nTF
+      {
+        \int_compare_p:n { \seq_count:N \l_ucas_names_seq > 1 } &&
+        \int_compare_p:n { \seq_count:N \l_ucas_names_seq = \seq_count:N \l_ucas_titles_seq } &&
+        ( \dim_compare_p:n { \box_wd:N \l_ucas_names_box > 7.5em } ||
+          \dim_compare_p:n { \box_wd:N \l_ucas_titles_box > \ucas@rowwidth - 14.5em } )
+      }
+      {
+        \seq_map_indexed_inline:Nn \l_ucas_names_seq
+          {
+            \ucas@pairedfields
+              {\makebox[4em][l]{\int_compare:nT {##1=1} {#1}}}{##2}
+              {\makebox[2em][l]{\int_compare:nT {##1=1} {#3}}}
+              {\seq_item:Nn \l_ucas_titles_seq {##1}}
+          }
+      }
+      { \ucas@pairedfields{#1}{#2}{#3}{#4} }
+}
+\ExplSyntaxOff
 \newcommand{\ucas@coverfield}[2][\dimexpr\ucas@rowwidth-4em\relax]{%
     \ulenhance{\makebox[#1][c]{#2}}}
 % The template's CJK serif already uses SimSun on Windows. Optionally
@@ -244,7 +284,7 @@
             \ucas@coverrows{\ucas@label@ch@title}{\ucas@value@ch@title}
             \ucas@pairedfields{\ucas@label@ch@author}{\ucas@value@ch@author}%
                               {\ucas@label@ch@authorid}{\ucas@value@ch@authorid}
-            \ucas@pairedfields{\ucas@label@ch@advisor}{\ucas@value@ch@advisor}%
+            \ucas@advisorrows{\ucas@label@ch@advisor}{\ucas@value@ch@advisor}%
                               {\ucas@label@ch@advisortitle}{\ucas@value@ch@advisortitle}
             \ucas@label@ch@degree\ucas@coverfield{\ucas@value@ch@degreetype\ucas@value@ch@degree}\par
             \ucas@label@ch@major\ucas@coverfield{\ucas@value@ch@major}\par
